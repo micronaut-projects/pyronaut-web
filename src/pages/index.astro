@@ -99,7 +99,7 @@ const btnGhost =
             <a href="#tradeoffs" class={btnGhost}>Where it is and isn't faster</a>
           </div>
           <div
-            class="mt-8 flex max-w-md items-center gap-3 rounded-md border border-white/10 bg-white/[0.04] py-2 pl-4 pr-2 font-mono text-sm"
+            class="mt-8 flex max-w-md items-center gap-3 rounded-md border border-white/10 bg-white/[0.04] py-2 pl-4 pr-2 font-mono text-xs sm:text-sm"
           >
             <code class="flex min-w-0 flex-1 flex-col text-ink-100">
               {createCommands.map((command) => (
@@ -118,7 +118,7 @@ const btnGhost =
             </button>
           </div>
           <p class="mt-3 max-w-md text-sm leading-6 text-ink-400">
-            Using pip? <code class="font-mono text-ink-200">{INSTALL.pip}</code>. Setup downloads a JDK and GraalPy, {INSTALL.size} in total.
+            Using pip? <code class="font-mono text-ink-200">{INSTALL.pip}</code>. Setup downloads a JDK and GraalPy; the install takes {INSTALL.size} on disk.
           </p>
         </div>
 
@@ -162,9 +162,9 @@ const btnGhost =
     <section id="features">
       <div class:list={[container, "py-20 lg:py-28"]}>
         <div class="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
-          <h2 class={h2}>The pieces a FastAPI project adds one by one, included.</h2>
+          <h2 class={h2}>The pieces a FastAPI project adds one by one, built to fit together.</h2>
           <p class={lead}>
-            With FastAPI you choose and connect an HTTP server, an ORM, a settings library, test fixtures, and metrics. Pyronaut ships them together. Underneath is Micronaut, a Java framework used in production since 2018, which you use through Python decorators.
+            With FastAPI you choose and connect an ORM, its migrations, and database fixtures for your tests. Pyronaut has modules for these that are built to work together. Underneath is Micronaut, a Java framework used in production since 2018, which you use through Python decorators.
           </p>
         </div>
         <div

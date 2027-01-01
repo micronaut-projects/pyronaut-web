@@ -16,11 +16,14 @@ export const SITE_DESCRIPTION =
 /**
  * Install commands. uv is the primary path; pip is the documented
  * alternative. `pyronaut setup` provisions the JDK and GraalPy the CLI needs.
+ * `size` is the CLI plus everything setup downloads, measured with Pyronaut
+ * 0.1.3 on Linux x64. Native launchers are not part of it: a command fetches
+ * one the first time it needs it.
  */
 export const INSTALL = {
   commands: ["uv tool install pyronaut", "pyronaut setup", "pyronaut create rocket-service"],
   pip: "python3 -m pip install pyronaut",
-  size: "about 3.4 GiB",
+  size: "about 1.5 GiB",
 };
 
 /**
@@ -66,8 +69,8 @@ export const FEATURES: Feature[] = [
     href: "https://docs.micronaut.io/latest/data/?lang=python&build=pyronaut&config-format=toml",
   },
   {
-    title: "Metrics and tracing included",
-    copy: "Metrics, OpenTelemetry tracing, health check endpoints, and logs tagged with trace IDs are part of the framework. You don't add and configure separate instrumentation packages.",
+    title: "Metrics, tracing, and health checks",
+    copy: "Health check endpoints are part of the runtime. Add the Micrometer module for metrics (Prometheus, Datadog, CloudWatch, and others) and the OpenTelemetry module for tracing; both are set up in the same configuration file as the rest of the app.",
     icon: "gauge",
     href: "https://docs.micronaut.io/latest/micrometer/?lang=python&build=pyronaut&config-format=toml",
   },
@@ -79,7 +82,7 @@ export const FEATURES: Feature[] = [
   },
   {
     title: "Mistakes fail the build",
-    copy: "Pydantic checks your models when a request comes in. Pyronaut reads your type hints when it builds the app, so a misspelled config key, a bad repository method, or a dependency nothing provides is reported before the app starts.",
+    copy: "Pydantic checks your models when a request comes in. Pyronaut reads your type hints when it builds the app, so a bad repository method is a build error. pyronaut validate-config reports misspelled config keys and, if you turn the check on, dependencies nothing provides.",
     icon: "shield",
     href: "/docs/#validateConfig",
   },
@@ -101,7 +104,7 @@ export const WORKFLOW: WorkflowStage[] = [
   {
     command: "pyronaut create",
     title: "Create",
-    copy: "Generate a project with a pyproject.toml and its dependencies resolved.",
+    copy: "Generate a project with a pyproject.toml, a config file, and a first test.",
   },
   {
     command: "pyronaut dev",
@@ -116,12 +119,12 @@ export const WORKFLOW: WorkflowStage[] = [
   {
     command: "pyronaut validate-config",
     title: "Validate",
-    copy: "Check configuration files and which objects get injected where, per environment, without starting the app.",
+    copy: "Check configuration files per environment without starting the app. Add a flag to check dependency injection too.",
   },
   {
     command: "pyronaut build",
     title: "Package",
-    copy: "Build a wheel, a native executable that needs no Python or Java installed, or a container image.",
+    copy: "Build a wheel, a native executable that runs without a JVM, or a container image.",
   },
 ];
 
@@ -263,11 +266,11 @@ $ pyronaut dev
 $ pyronaut test
   12 passed in 3.4s (JUnit XML + HTML report)
 
-$ pyronaut validate-config --env production
-  Configuration OK · DI graph OK
+$ pyronaut validate-config --scenario production
+  Configuration OK
 
 $ pyronaut build --native
-  Native executable: build/rocket-service`,
+  Native executable: __pyronaut__/native/rocket-service`,
   },
 ];
 
@@ -359,9 +362,9 @@ export const PERSONAS: Persona[] = [
       "Endpoints that loop over many database rows in Python code are currently much slower than the same code under FastAPI.",
   },
   {
-    role: "Install size: about 3.4 GiB",
+    role: `Install size: ${INSTALL.size}`,
     value:
-      "The CLI is a normal Python package, but pyronaut setup downloads a JDK, GraalPy, and native launchers. Expect about 3.4 GiB on disk.",
+      "The CLI is a normal Python package, but pyronaut setup also downloads a JDK, GraalPy, and Java libraries. Projects that use the native launchers download those on top, the first time they are needed.",
   },
   {
     role: "C extensions: check first",
@@ -389,7 +392,7 @@ export const STACK_COMPARISON = {
     {
       area: "HTTP server",
       flask: "Gunicorn or uWSGI, installed separately",
-      fastapi: "Uvicorn or Granian, installed separately",
+      fastapi: "Uvicorn (included in fastapi[standard]) or Granian",
       pyronaut: "Netty, built in. It fills the role of uvicorn.",
     },
     {
@@ -420,7 +423,7 @@ export const STACK_COMPARISON = {
       area: "Dependency injection",
       flask: "None built in",
       fastapi: "Depends(), resolved on each request",
-      pyronaut: "Type-annotated injection, wiring checked at build time",
+      pyronaut: "Type-annotated injection; wiring can be checked before the app starts",
     },
     {
       area: "Testing",
@@ -431,8 +434,8 @@ export const STACK_COMPARISON = {
     {
       area: "Metrics and tracing",
       flask: "Add-on packages",
-      fastapi: "Add-on packages",
-      pyronaut: "Built in (Micrometer metrics, OpenTelemetry tracing)",
+      fastapi: "OpenTelemetry traces, metrics, and logs built in",
+      pyronaut: "Micrometer metrics and OpenTelemetry tracing, added as modules",
     },
     {
       area: "Deployment",
@@ -450,7 +453,7 @@ export const STACK_COMPARISON = {
       area: "Install size",
       flask: "A small virtualenv",
       fastapi: "A small virtualenv",
-      pyronaut: "About 3.4 GiB including the JDK and GraalPy",
+      pyronaut: `${INSTALL.size[0].toUpperCase()}${INSTALL.size.slice(1)} including the JDK and GraalPy`,
     },
     {
       area: "First released",
