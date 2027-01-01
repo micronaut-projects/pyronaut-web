@@ -8,10 +8,16 @@ import { BENCHMARKS } from "@/data/benchmarks";
 const sustained = (id: string) =>
   (BENCHMARKS.find((f) => f.id === id)?.sustained ?? 0).toLocaleString("en-US");
 
+/** Pyronaut's sustained throughput as a multiple of another framework's. */
+const timesFaster = (id: string) => {
+  const rate = (name: string) => BENCHMARKS.find((f) => f.id === name)?.sustained ?? NaN;
+  return (rate("pyronaut") / rate(id)).toFixed(1);
+};
+
 export const SITE_NAME = "Pyronaut";
 
 export const SITE_DESCRIPTION =
-  "Pyronaut is a Python web framework that runs on GraalPy with the Micronaut framework underneath. It serves single-row database reads about four times faster than FastAPI, and checks validation, database queries, and configuration when you build the app instead of when a request arrives.";
+  `Pyronaut is a Python web framework that runs on GraalPy with the Micronaut framework underneath. It sustained ${timesFaster("fastapi")} times the HTTP throughput of FastAPI in our benchmark, and generates validation, JSON serializers, and database queries when you build the app.`;
 
 /**
  * Install commands. uv is the primary path; pip is the documented
@@ -26,13 +32,12 @@ export const INSTALL = {
   size: "about 1.5 GiB",
 };
 
-/**
- * Single-row database read benchmark, quoted on the homepage. FastAPI ran
- * with 4 uvicorn workers. A 20-row list endpoint came out about even.
- */
-export const DB_BENCHMARK = {
-  pyronaut: { rps: "16,800", p99: "2.7 ms" },
-  fastapi: { rps: "4,100", p99: "18.2 ms", server: "4 uvicorn workers" },
+/** HTTPS/HTTP2 benchmark figures quoted on the homepage; method on /performance/. */
+export const HTTP_BENCHMARK = {
+  pyronaut: sustained("pyronaut"),
+  fastapi: sustained("fastapi"),
+  flask: sustained("flask"),
+  vsFastapi: timesFaster("fastapi"),
 };
 
 /**
@@ -347,14 +352,14 @@ export interface Persona {
  */
 export const PERSONAS: Persona[] = [
   {
-    role: "Single-row reads: about 4x",
+    role: `HTTP throughput: ${HTTP_BENCHMARK.vsFastapi}x FastAPI`,
     value:
-      "Fetching one row by ID and returning it as JSON: about 16,800 requests per second, against about 4,100 for FastAPI on 4 uvicorn workers. p99 latency was 2.7 ms against 18.2 ms.",
+      `Over HTTPS and HTTP/2 on a 3-OCPU VM, Pyronaut sustained ${HTTP_BENCHMARK.pyronaut} requests per second, against ${HTTP_BENCHMARK.fastapi} for FastAPI on Granian and ${HTTP_BENCHMARK.flask} for Flask on Gunicorn.`,
   },
   {
-    role: "Small lists: about even",
+    role: "Database-heavy routes: measure first",
     value:
-      "Returning a 20-row list came out roughly the same as FastAPI.",
+      "Our published benchmark covers HTTP only. A route that spends most of its time in the database may see a smaller gain, or none.",
   },
   {
     role: "Python loops over rows: slower",
@@ -400,12 +405,6 @@ export const STACK_COMPARISON = {
       flask: `${sustained("flask")} req/s (Gunicorn)`,
       fastapi: `${sustained("fastapi")} req/s (Granian)`,
       pyronaut: `${sustained("pyronaut")} req/s`,
-    },
-    {
-      area: "Single-row DB read",
-      flask: "Not measured",
-      fastapi: "~4,100 req/s, p99 18.2 ms (4 uvicorn workers)",
-      pyronaut: "~16,800 req/s, p99 2.7 ms",
     },
     {
       area: "Validation and JSON",
@@ -463,7 +462,7 @@ export const STACK_COMPARISON = {
     },
   ] satisfies ComparisonRow[],
   footnote:
-    "HTTP benchmark throughput is the highest rate that met the latency targets in our HTTPS/HTTP2 benchmark on a 3-OCPU VM; see the performance page for the method. The single-row read is a separate database benchmark.",
+    "HTTP benchmark throughput is the highest rate that met the latency targets in our HTTPS/HTTP2 benchmark on a 3-OCPU VM; see the performance page for the method.",
 };
 
 export const FOOTER_COLUMNS = [

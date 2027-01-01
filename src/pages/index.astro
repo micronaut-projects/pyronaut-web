@@ -10,8 +10,8 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import {
   CODE_PROOFS,
-  DB_BENCHMARK,
   FEATURES,
+  HTTP_BENCHMARK,
   INSTALL,
   PERSONAS,
   SITE_NAME,
@@ -89,7 +89,7 @@ const btnGhost =
             Python 3.13 on <a href="https://www.graalpy.org" class="underline decoration-ink-500 underline-offset-4 hover:text-flame-400">GraalPy</a>, with the <a href="https://micronaut.io" class="underline decoration-ink-500 underline-offset-4 hover:text-flame-400">Micronaut</a> framework underneath
           </p>
           <p class="mt-7 max-w-xl text-lg leading-8 text-ink-300">
-            Reading a single row from a database and returning it as JSON, a Pyronaut service handled about {DB_BENCHMARK.pyronaut.rps} requests per second. FastAPI on {DB_BENCHMARK.fastapi.server} handled about {DB_BENCHMARK.fastapi.rps}, and its p99 latency was {DB_BENCHMARK.fastapi.p99} against {DB_BENCHMARK.pyronaut.p99}. You still write routes as Python functions with type hints and test them with pytest.
+            In our HTTP benchmark, Pyronaut sustained {HTTP_BENCHMARK.pyronaut} requests per second on a 3-OCPU VM. FastAPI on Granian sustained {HTTP_BENCHMARK.fastapi} on the same machine, and Flask on Gunicorn {HTTP_BENCHMARK.flask}. You still write routes as Python functions with type hints and test them with pytest.
           </p>
           <div class="mt-9 flex flex-wrap gap-3" id="get-started">
             <a href="/docs/#gettingStarted" class={btnFlame}>
