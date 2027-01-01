@@ -2,10 +2,43 @@
  * Shared marketing content for every Pyronaut design variant.
  */
 
+import { BENCHMARKS } from "@/data/benchmarks";
+
+/** Sustained req/s from the HTTPS/HTTP2 benchmark, formatted for copy. */
+const sustained = (id: string) =>
+  (BENCHMARKS.find((f) => f.id === id)?.sustained ?? 0).toLocaleString("en-US");
+
+/** Pyronaut's sustained throughput as a multiple of another framework's. */
+const timesFaster = (id: string) => {
+  const rate = (name: string) => BENCHMARKS.find((f) => f.id === name)?.sustained ?? NaN;
+  return (rate("pyronaut") / rate(id)).toFixed(1);
+};
+
 export const SITE_NAME = "Pyronaut";
 
 export const SITE_DESCRIPTION =
-  "Pyronaut is a high-performance Python framework for building production services with rich data access, observability, cloud integrations, build-time validation, testing, and enterprise support.";
+  `Pyronaut is a Python web framework that runs on GraalPy with the Micronaut framework underneath. It sustained ${timesFaster("fastapi")} times the HTTP throughput of FastAPI in our benchmark, and generates validation, JSON serializers, and database queries when you build the app.`;
+
+/**
+ * Install commands. uv is the primary path; pip is the documented
+ * alternative. `pyronaut setup` provisions the JDK and GraalPy the CLI needs.
+ * `size` is the CLI plus everything setup downloads, measured with Pyronaut
+ * 0.1.3 on Linux x64. Native launchers are not part of it: a command fetches
+ * one the first time it needs it.
+ */
+export const INSTALL = {
+  commands: ["uv tool install pyronaut", "pyronaut setup", "pyronaut create rocket-service"],
+  pip: "python3 -m pip install pyronaut",
+  size: "about 1.5 GiB",
+};
+
+/** HTTPS/HTTP2 benchmark figures quoted on the homepage; method on /performance/. */
+export const HTTP_BENCHMARK = {
+  pyronaut: sustained("pyronaut"),
+  fastapi: sustained("fastapi"),
+  flask: sustained("flask"),
+  vsFastapi: timesFaster("fastapi"),
+};
 
 /**
  * Documentation destinations. The Micronaut sites keep the reader's code
@@ -29,38 +62,38 @@ export interface Feature {
 /** Icon names map to inline SVG glyphs rendered by each design. */
 export const FEATURES: Feature[] = [
   {
-    title: "High performance",
-    copy: "Pyronaut shifts application work to build time, preparing dependency injection, serialization, routing, and more before startup. A JIT compiler optimizes hot Python code, while a non-blocking HTTP runtime handles concurrent requests.",
+    title: "Fast HTTP",
+    copy: "Requests are served by Netty, an event-driven HTTP server that does the job uvicorn does for FastAPI. Your route functions run on GraalPy, a Python implementation with a JIT compiler that speeds up code that runs often.",
     icon: "bolt",
     href: "/performance/",
   },
   {
-    title: "Rich data access",
-    copy: "Define data access declaratively in Python. Pyronaut generates repository implementations and precomputes queries at build time, with a consistent programming model across supported databases.",
+    title: "Generated database queries",
+    copy: "Write a repository class with methods such as findByNameContains and Pyronaut generates the SQL when it builds the app. A method that names a field your model doesn't have fails the build. Works with MySQL, PostgreSQL, Oracle, SQL Server, and H2.",
     icon: "annotations",
     href: "https://docs.micronaut.io/latest/data/?lang=python&build=pyronaut&config-format=toml",
   },
   {
-    title: "Production observability",
-    copy: "Understand how your service behaves in production. Pyronaut brings together traces, correlated logs, health checks, and metrics with integrated Micrometer and OpenTelemetry support.",
+    title: "Metrics, tracing, and health checks",
+    copy: "Health check endpoints are part of the runtime. Add the Micrometer module for metrics (Prometheus, Datadog, CloudWatch, and others) and the OpenTelemetry module for tracing; both are set up in the same configuration file as the rest of the app.",
     icon: "gauge",
     href: "https://docs.micronaut.io/latest/micrometer/?lang=python&build=pyronaut&config-format=toml",
   },
   {
-    title: "Cloud integrations",
-    copy: "Make AWS, Azure, GCP, and Oracle Cloud services part of your Python application. Inject managed SDK clients, import cloud configuration and secrets, and work with messaging, storage, events, serverless workloads, and more through one application model.",
+    title: "Cloud SDK clients",
+    copy: "Ask for an AWS, Azure, Google Cloud, or Oracle Cloud client as a typed parameter and Pyronaut creates and configures it. Configuration and secrets can be read from the provider's secret store.",
     icon: "flask",
     href: "https://guides.micronaut.io/latest/tag-cloud.html?lang=python&build=pyronaut",
   },
   {
-    title: "Build-time validation",
-    copy: "Catch configuration and dependency wiring problems at build time, giving coding agents and humans feedback before runtime.",
+    title: "Mistakes fail the build",
+    copy: "Pydantic checks your models when a request comes in. Pyronaut reads your type hints when it builds the app, so a bad repository method is a build error. pyronaut validate-config reports misspelled config keys and, if you turn the check on, dependencies nothing provides.",
     icon: "shield",
     href: "/docs/#validateConfig",
   },
   {
-    title: "Enterprise support",
-    copy: "Enterprise support for teams running business-critical Pyronaut services in production.",
+    title: "Commercial support",
+    copy: "Paid support is available for teams that run Pyronaut services in production.",
     icon: "rocket",
     href: "https://micronaut.io/support/",
   },
@@ -76,27 +109,27 @@ export const WORKFLOW: WorkflowStage[] = [
   {
     command: "pyronaut create",
     title: "Create",
-    copy: "Generate a project with platform dependencies resolved.",
+    copy: "Generate a project with a pyproject.toml, a config file, and a first test.",
   },
   {
     command: "pyronaut dev",
     title: "Develop",
-    copy: "Local server with automatic reload and managed Test Resources.",
+    copy: "Run the app on localhost:8080 and reload on save. A database the app needs is started for you in Docker.",
   },
   {
     command: "pyronaut test",
     title: "Test",
-    copy: "Run pytest against the real application context and test infrastructure.",
+    copy: "Run pytest against the running app and a real database, without writing Testcontainers fixtures.",
   },
   {
     command: "pyronaut validate-config",
     title: "Validate",
-    copy: "Check configuration and DI wiring for dev, run, test, and production.",
+    copy: "Check configuration files per environment without starting the app. Add a flag to check dependency injection too.",
   },
   {
     command: "pyronaut build",
     title: "Package",
-    copy: "Produce a wheel, container image, or native executable.",
+    copy: "Build a wheel, a native executable that runs without a JVM, or a container image.",
   },
 ];
 
@@ -116,7 +149,7 @@ export const CODE_EXAMPLES: CodeExample[] = [
     filename: "rockets.py",
     language: "python",
     caption:
-      "Use Micronaut annotations directly from Python for data access, routing, dependency injection, validation, and serialization.",
+      "Entity, repository, and routes in one module. The decorators come from Micronaut, the Java framework underneath; everything else is ordinary Python.",
     code: `from dataclasses import dataclass
 from typing import Annotated, List
 
@@ -131,6 +164,8 @@ from micronaut.http.annotation import Body, Get, Post
 from micronaut.serde.annotation import Serdeable
 
 
+# A table row, like a SQLAlchemy model. Its JSON serializer
+# is generated when the app is built.
 @dataclass
 @MappedEntity
 @Serdeable
@@ -140,6 +175,7 @@ class Rocket:
     thrust_kn: float
 
 
+# A request body with field constraints, like a Pydantic model.
 @Serdeable
 @dataclass
 class LaunchCommand:
@@ -147,18 +183,16 @@ class LaunchCommand:
     thrust_kn: Annotated[float, Positive]
 
 
+# The SQL for each method is generated from its name at build time.
+# Misspell the field (findByNmeContains) and the build fails.
 @JdbcRepository(dialect="MYSQL")
 class RocketRepository(CrudRepository[Rocket, int]):
 
     def findByNameContains(self, fragment: str) -> List[Rocket]: ...
 
 
+# Injected when the app starts, similar to FastAPI's Depends().
 rockets: Annotated[RocketRepository, Inject]
-
-
-@Get("/rockets")
-def fleet() -> List[Rocket]:
-    return rockets.findAll()
 
 
 @Get("/rockets/search/{fragment}")
@@ -166,6 +200,7 @@ def search(fragment: str) -> List[Rocket]:
     return rockets.findByNameContains(fragment)
 
 
+# An invalid body gets a 400 before this function runs.
 @Post("/rockets")
 def launch(command: Annotated[LaunchCommand, Body, Valid]) -> HttpResponse:
     rocket = Rocket(None, command.name, command.thrust_kn)
@@ -177,7 +212,7 @@ def launch(command: Annotated[LaunchCommand, Body, Valid]) -> HttpResponse:
     filename: "test_rockets.py",
     language: "python",
     caption:
-      "pytest runs against the same embedded server, DI context, and Test Resources database the application uses.",
+      "Plain pytest. The fixture starts the app on a test port, and Pyronaut starts a MySQL container for it, so the test talks to a real database.",
     code: `from typing import Any
 
 import pytest
@@ -221,32 +256,33 @@ def test_validation(client: requests.Session):
     filename: "terminal",
     language: "shell",
     caption:
-      "One CLI coordinates creation, development, testing, validation, and production packaging.",
-    code: `$ pip install pyronaut
+      "From an empty directory to a deployable file. With pip, run python3 -m pip install pyronaut instead of the first command.",
+    code: `$ uv tool install pyronaut
+$ pyronaut setup
+  GraalVM JDK and GraalPy ready
 
 $ pyronaut create rocket-service
-  Resolved Micronaut platform 5.x via Maven
   Created rocket-service/ with pyproject.toml
 
 $ pyronaut dev
-  Test Resources: mysql:8 ready on :3306
+  Started mysql:8 in Docker on :3306
   Server running on http://localhost:8080 (reload on)
 
 $ pyronaut test
   12 passed in 3.4s (JUnit XML + HTML report)
 
-$ pyronaut validate-config --env production
-  Configuration OK · DI graph OK
+$ pyronaut validate-config --scenario production
+  Configuration OK
 
-$ pyronaut build --native-base
-  Native executable: build/rocket-service`,
+$ pyronaut build --native
+  Native executable: __pyronaut__/native/rocket-service`,
   },
 ];
 
 export const CODE_PROOFS = [
-  "One type definition drives the application model",
-  "Check configuration and dependency wiring before runtime",
-  "One application model spans development, tests, and packaging",
+  "@MappedEntity is roughly a SQLAlchemy model; @JdbcRepository writes the queries for you",
+  "Annotated[str, NotBlank] works like a Pydantic field constraint: bad input gets a 400",
+  "pyronaut test runs pytest against the app and a MySQL container it starts itself",
 ];
 
 export const MICRONAUT_AUDIENCE = {
@@ -310,68 +346,123 @@ export interface Persona {
   value: string;
 }
 
+/**
+ * Where Pyronaut is fast and where it is not. Rendered in the homepage
+ * trade-offs section (formerly personas).
+ */
 export const PERSONAS: Persona[] = [
   {
-    role: "Python developers",
+    role: `HTTP throughput: ${HTTP_BENCHMARK.vsFastapi}x FastAPI`,
     value:
-      "Build with one consistent application model.",
+      `Over HTTPS and HTTP/2 on a 3-OCPU VM, Pyronaut sustained ${HTTP_BENCHMARK.pyronaut} requests per second, against ${HTTP_BENCHMARK.fastapi} for FastAPI on Granian and ${HTTP_BENCHMARK.flask} for Flask on Gunicorn.`,
   },
   {
-    role: "Architects",
+    role: "Database-heavy routes: measure first",
     value:
-      "Standardize how teams build and run production Python services.",
+      "Our published benchmark covers HTTP only. A route that spends most of its time in the database may see a smaller gain, or none.",
   },
   {
-    role: "Platform engineering",
+    role: "Python loops over rows: slower",
     value:
-      "Give teams one path from project creation to production artifact.",
+      "Endpoints that loop over many database rows in Python code are currently much slower than the same code under FastAPI.",
   },
   {
-    role: "Engineering leadership",
+    role: `Install size: ${INSTALL.size}`,
     value:
-      "Adopt a high-performance Python framework with enterprise support.",
+      "The CLI is a normal Python package, but pyronaut setup also downloads a JDK, GraalPy, and Java libraries. Projects that use the native launchers download those on top, the first time they are needed.",
+  },
+  {
+    role: "C extensions: check first",
+    value:
+      "Apps run on GraalPy, not CPython. Pure-Python packages generally work; packages with C extensions may not. pyronaut doctor checks the packages your project declares.",
   },
 ];
 
 export interface ComparisonRow {
   area: string;
-  conventional: string;
+  flask: string;
+  fastapi: string;
   pyronaut: string;
 }
 
 export const STACK_COMPARISON = {
-  conventionalTitle: "A representative FastAPI stack",
-  pyronautTitle: "Pyronaut",
+  columns: { flask: "Flask", fastapi: "FastAPI", pyronaut: "Pyronaut" },
   rows: [
     {
-      area: "HTTP & data",
-      conventional: "FastAPI + Uvicorn + SQLAlchemy",
-      pyronaut: "Micronaut HTTP on Netty + Micronaut Data",
+      area: "Runs on",
+      flask: "CPython",
+      fastapi: "CPython",
+      pyronaut: "GraalPy (Python 3.13) on the JVM",
     },
     {
-      area: "Types & config",
-      conventional: "Pydantic + Pydantic Settings",
-      pyronaut: "Build-time processing for DI, validation, and serialization",
+      area: "HTTP server",
+      flask: "Gunicorn or uWSGI, installed separately",
+      fastapi: "Uvicorn (included in fastapi[standard]) or Granian",
+      pyronaut: "Netty, built in. It fills the role of uvicorn.",
+    },
+    {
+      area: "HTTP benchmark",
+      flask: `${sustained("flask")} req/s (Gunicorn)`,
+      fastapi: `${sustained("fastapi")} req/s (Granian)`,
+      pyronaut: `${sustained("pyronaut")} req/s`,
+    },
+    {
+      area: "Validation and JSON",
+      flask: "Add a library such as marshmallow or Pydantic",
+      fastapi: "Pydantic models, checked at request time",
+      pyronaut: "Dataclasses with constraint annotations; serializers generated at build time",
+    },
+    {
+      area: "Database",
+      flask: "Flask-SQLAlchemy or raw SQL",
+      fastapi: "SQLAlchemy or SQLModel, queries written by you",
+      pyronaut: "Repository methods; SQL generated and checked at build time",
+    },
+    {
+      area: "Dependency injection",
+      flask: "None built in",
+      fastapi: "Depends(), resolved on each request",
+      pyronaut: "Type-annotated injection; wiring can be checked before the app starts",
     },
     {
       area: "Testing",
-      conventional: "pytest + Testcontainers + fixtures",
-      pyronaut: "pytest + Micronaut Test + Test Resources",
+      flask: "pytest + test client",
+      fastapi: "pytest + TestClient; Testcontainers if you want a real database",
+      pyronaut: "pytest; database containers started automatically",
     },
     {
-      area: "Observability",
-      conventional: "structlog + OpenTelemetry + OpenAPI",
-      pyronaut:
-        "Micrometer metrics + OpenTelemetry tracing + observability integrations",
+      area: "Metrics and tracing",
+      flask: "Add-on packages",
+      fastapi: "OpenTelemetry traces, metrics, and logs built in",
+      pyronaut: "Micrometer metrics and OpenTelemetry tracing, added as modules",
     },
     {
       area: "Deployment",
-      conventional: "Dockerfiles + CI templates",
-      pyronaut: "Production packaging + supported cloud integrations",
+      flask: "Usually a Dockerfile you write",
+      fastapi: "Usually a Dockerfile you write",
+      pyronaut: "A wheel, a native executable, or a container image. Docker is optional.",
+    },
+    {
+      area: "Python packages",
+      flask: "Anything on PyPI",
+      fastapi: "Anything on PyPI",
+      pyronaut: "Pure-Python packages generally work; C extensions are limited",
+    },
+    {
+      area: "Install size",
+      flask: "A small virtualenv",
+      fastapi: "A small virtualenv",
+      pyronaut: `${INSTALL.size[0].toUpperCase()}${INSTALL.size.slice(1)} including the JDK and GraalPy`,
+    },
+    {
+      area: "First released",
+      flask: "2010",
+      fastapi: "2018",
+      pyronaut: "2026 (Micronaut underneath: 2018)",
     },
   ] satisfies ComparisonRow[],
-  conventionalFootnote: "…and every integration between them",
-  pyronautFootnote: "…designed to work together",
+  footnote:
+    "HTTP benchmark throughput is the highest rate that met the latency targets in our HTTPS/HTTP2 benchmark on a 3-OCPU VM; see the performance page for the method.",
 };
 
 export const FOOTER_COLUMNS = [
